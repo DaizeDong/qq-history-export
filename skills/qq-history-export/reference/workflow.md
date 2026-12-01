@@ -1,20 +1,11 @@
-# Classic QQ export workflow
+# Classic QQ Export Workflow
 
-Start with a separately cloned PRIVATE companion, create its data directory, and point
-`QQ_HISTORY_EXPORT_CONFIG` to that clone. An explicit invalid pointer fails; there is
-no public or unversioned fallback. The selected companion must contain `data/`;
-DATA_DIR overrides must name that exact child and it must sit outside this source
-tree. See [DATA.md](../DATA.md) for selector precedence and switching. Final outputs,
-their exact lock and generated partial paths are resolved inside that directory before
-device work and again before atomic promotion. These checks are path-only: no Git or
-GitHub call runs at write time, and keeping DATA out of public repositories is enforced
-by the commit and push hooks. DATA paths, ancestors, locks and SQLite sidecars cannot
-contain a `.git` component or be symlinks, reparse points or multiply linked files.
+Storage selection and the path-only write check are the third invariant in
+[SKILL.md](../SKILL.md). Every output path below is relative to the companion `data/` directory.
 
-## Commands and device selection
+## Commands and Device Selection
 
-Run from the canonical tool repository root. Commands use paths relative to the private data
-home. The account 10000 below is generated synthetic data, not an actual account.
+Run from this skill's directory (`skills/qq-history-export`). The account 10000 below is generated synthetic data, not an actual account.
 
 ```bash
 python scripts/qq_doctor.py
@@ -34,7 +25,7 @@ chooses an arbitrary first account. Root must already be available through adb s
 with an active WAL/journal is rejected. Obtain a stable snapshot yourself before retrying; this
 tool does not stop the application to force one.
 
-## Snapshot and recovery
+## Snapshot and Recovery
 
 Pull uses a unique `/data/local/tmp/qq-export-<random>.db` staging file, restrictive umask 077
 before copying, and mode 600. It checks copy, chmod, pull and removal. Device staging cleanup is
@@ -60,9 +51,10 @@ NULL/non-numeric message identities fail; signed 64-bit identities are canonical
 for uniqueness. Output and lock paths cannot alias the database, its WAL/SHM/journal, or evidence.
 Empty exports, malformed timestamps, source changes and pre-promotion failures preserve old bytes.
 
-## Interrupted transactions
+## Interrupted Transactions
 
-Transaction locks prevent overlapping writers. A crash may leave a lock or partial file; inspect
+Transaction locks prevent overlapping writers. Do not overwrite an earlier raw candidate, and
+reuse a recovery bundle only when its full database hash still matches. A crash may leave a lock or partial file; inspect
 what the previous operation completed before deleting it. After replacement, cleanup failure
 returns nonzero with `status=committed_cleanup_required`, `committed=true`, the output path and
 remaining cleanup paths. The new output already exists. Before replacement, cleanup failure
@@ -70,7 +62,7 @@ returns `failed_cleanup_required` with `committed=false`. Do not describe either
 or describe a committed output as an unchanged old archive. Real artifacts and evidence are
 versioned in the PRIVATE companion. Do not publish examples copied from a real run.
 
-## Evidence limits
+## Evidence Limits
 
 The CLI evidence is local and unsigned, not proof supplied by QQ. It cannot authenticate a bundle
 forged by someone who can modify both the database and evidence. Real Android/QQ/Frida compatibility and archive completeness require their own

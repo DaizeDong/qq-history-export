@@ -1,4 +1,4 @@
-# How classic mobile QQ stores chat history
+# How Classic Mobile QQ Stores Chat History
 
 This note records what the export path relies on. It covers the classic mobile QQ client
 (`com.tencent.mobileqq`, the 8.x line that predates QQ NT). QQ NT uses a different, SQLCipher based
@@ -7,7 +7,7 @@ store (`nt_msg.db`) and is out of scope here.
 Every worked example below uses the synthetic account `123456789`. No real account number appears in
 this repository.
 
-## The database is plain SQLite, the fields are obfuscated
+## The Database Is Plain SQLite, the Fields Are Obfuscated
 
 Invariant: the file is a normal unencrypted SQLite 3 database. Only the message payload columns and
 the account number columns are obfuscated. You can open the file with any SQLite reader and list the
@@ -23,7 +23,7 @@ where `<uin>` is the owner account number, for example `123456789.db`. The first
 the file are the literal ASCII `SQLite format 3\0`, which confirms there is no whole file
 encryption.
 
-## Table layout
+## Table Layout
 
 Invariant: one table per conversation, named by the md5 of the peer identifier.
 
@@ -39,7 +39,7 @@ numbers, obfuscated the same way. `issend` is the direction, `2` means the owner
 means received. `time` is a unix timestamp stored in the clear. `uniseq` is the message identity,
 stored in the clear, and it is the join key that makes the key recovery below work.
 
-## The field cipher is a repeating XOR key
+## The Field Cipher Is a Repeating XOR Key
 
 Invariant: obfuscation is a byte wise XOR against a short key repeated to the length of the field.
 Decoding is the same operation as encoding, XOR the same key again. The key is global for the
@@ -54,7 +54,7 @@ database with full coverage. This observation does not establish a fixed period
 for other installations. The current implementation detects periods from 1 through
 64 bytes and verifies the complete known-message evidence.
 
-## Recovering the key from observed plaintext
+## Recovering the Key from Observed Plaintext
 
 You can read the first nine key bytes straight out of any owner sent row: `senderuin` there is the
 owner account number, which is known plaintext, so XOR the stored bytes against the ASCII digits of
@@ -69,19 +69,18 @@ their `msg` and `uniseq`, and for one message that is at least as long as the pe
 encrypted `msgData` for that `uniseq` in the database. XOR the aligned plaintext and ciphertext and
 the repeating key can be recovered. The current implementation requires two distinct complete
 known messages, each spanning at least two periods. Both independently recovered keys must agree
-byte for byte, and all other aligned observations must match. This is what `tools/qq_keyfind.py`
+byte for byte, and all other aligned observations must match. This is what `scripts/qq_keyfind.py`
 does. It does not call any decrypt routine inside the client; it only reads plaintext the client
 already decoded and derives the key through XOR.
 
-After the key is recovered once, the whole database decodes offline with `tools/qq_decode.py`. The
+After the key is recovered once, the whole database decodes offline with `scripts/qq_decode.py`. The
 recovery reads the client's heap but never writes to it and never patches it.
 
 A note on frida versions: the heap read needs the frida Java bridge, and frida 17 removed that
 bridge from the bundled agent, so `Java` is undefined there and this implementation cannot use it.
 Use matching Frida 16.x installations on both sides; other agent integrations are unverified.
 
-## What is data and what is not
+## What Is Data
 
-The pulled database and every decoded message are real run output. They are private data and never
-enter this repository. The current tools resolve the pinned guard's data directory and refuse
-any destination outside it or inside this source tree. The recovery bundle also contains private observations.
+The pulled database, the recovery bundle and every decoded message are private run output. Where
+they live and how writers are checked is the third invariant in [SKILL.md](../SKILL.md).
