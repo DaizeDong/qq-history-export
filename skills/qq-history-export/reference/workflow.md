@@ -17,10 +17,10 @@ Run from the canonical tool repository root. Commands use paths relative to the 
 home. The account 10000 below is generated synthetic data, not an actual account.
 
 ```bash
-python tools/qq_doctor.py
-python tools/qq_pull.py --uin 10000 --out qq_db_pull/candidate.db
-python tools/qq_keyfind.py --db qq_db_pull/candidate.db --owner 10000 --out qq_keys/recovery.json
-python tools/qq_decode.py --db qq_db_pull/candidate.db --evidence qq_keys/recovery.json --out qq_json/messages.jsonl
+python scripts/qq_doctor.py
+python scripts/qq_pull.py --uin 10000 --out qq_db_pull/candidate.db
+python scripts/qq_keyfind.py --db qq_db_pull/candidate.db --owner 10000 --out qq_keys/recovery.json
+python scripts/qq_decode.py --db qq_db_pull/candidate.db --evidence qq_keys/recovery.json --out qq_json/messages.jsonl
 ```
 
 Doctor defaults to local dependency and private-storage checks without contacting a device or

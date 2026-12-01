@@ -10,14 +10,14 @@ plain SQLite with XOR-obfuscated fields. Other clients and QQ NT are unsupported
 
 ## Start with one request
 
-Resolve this skill's canonical source, then use repository-root `tools/` paths even from an
+Resolve this skill's canonical source, then use its `scripts/` paths even from an
 installed alias or unrelated working directory. Reuse the selected private companion, device
 and account. Ask one combined question only for missing storage, ambiguous devices/accounts,
 or an unclear export scope. An explicit export request permits its necessary device reads;
 a maintenance or review request alone does not.
 
-Load [the workflow](../../docs/WORKFLOW.md) for exact commands and failure recovery.
-Load [reverse-engineering notes](../../docs/REVERSE_ENGINEERING.md) for schema or cipher details.
+Load [the workflow](reference/workflow.md) for exact commands and failure recovery.
+Load [reverse-engineering notes](reference/reverse-engineering.md) for schema or cipher details.
 
 ## Required boundaries
 
@@ -39,17 +39,17 @@ Before output creation, the writer resolves the final artifact and its exact loc
 
 ## Pipeline
 
-Run `tools/qq_doctor.py` for local readiness. Add `--device` only within an authorized export
+Run `scripts/qq_doctor.py` for local readiness. Add `--device` only within an authorized export
 to verify existing root and client/Frida versions; this does not attach to the application.
 
-1. `tools/qq_pull.py`: choose the account, check bounded adb calls, reject active SQLite journals,
+1. `scripts/qq_pull.py`: choose the account, check bounded adb calls, reject active SQLite journals,
    compare stable hashes, validate SQLite and clean the unique staging file. The output must be
    new. Report `pulled_candidate`, with ownership still unverified because the account fields
    have not been decoded. This creates temporary device files; it does not modify the source DB.
-2. `tools/qq_keyfind.py`: attach to the already running client, require a completed heap scan,
+2. `scripts/qq_keyfind.py`: attach to the already running client, require a completed heap scan,
    match unique message identities, validate independent plaintext evidence and account fields,
    and save a private recovery bundle bound to the database hash. Never print the key.
-3. `tools/qq_decode.py`: validate the bundle, require complete UTF-8 coverage and decoded account
+3. `scripts/qq_decode.py`: validate the bundle, require complete UTF-8 coverage and decoded account
    agreement against one frozen private copy, write the whole export to a temporary file, then
    replace the destination atomically. Source changes or new journals reject promotion. Numeric
    message identities must be unique. Inputs and SQLite sidecars are reserved against output aliases.

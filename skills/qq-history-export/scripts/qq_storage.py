@@ -9,7 +9,7 @@ import uuid
 
 from qq_database import SIDECARS
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _physical_path(path):
