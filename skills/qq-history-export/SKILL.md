@@ -10,6 +10,9 @@ plain SQLite with XOR-obfuscated fields. Other clients and QQ NT are unsupported
 
 ## Invariants
 
+Each invariant's reason and the alternative it rejects are in
+[PHILOSOPHY.md](../../PHILOSOPHY.md); edit both together.
+
 - **Key evidence is independent of decoding coverage.** A wrong repeating XOR key can still
   yield valid UTF-8, so short readable prefixes and coverage never validate a key. Require two
   distinct exact known plaintext rows, each spanning at least two complete periods, plus matching
