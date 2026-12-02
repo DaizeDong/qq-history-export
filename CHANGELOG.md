@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+- `config.schema.json` declares every setting the skill reads: `/device/serial`, `/frida/host`, `/frida/server_binary` and `/keyfind/seconds`, with the former flag defaults. CONFIG.md is generated from it.
+- `scripts/config_cli.py` (`where`, `init`, `set`, `unset`, `show`, `doctor`, `migrate`) and the read-only loader `scripts/skill_config.py`; `requirements.txt` adds `jsonschema>=4.17`.
+- `qq_doctor.py` reports a `configuration` check.
+
+### Changed
+- `qq_pull.py`, `qq_keyfind.py` and `qq_doctor.py` read those settings from the companion's `config/settings.json`; `--serial`, `--host`, `--server-binary` and `--seconds` now override them for one run.
+- The companion must carry the `.skill-config.json` stamp. Initialize a new companion with `config_cli.py init`; for a companion that already holds DATA, run `config_cli.py migrate --apply --previous-release v1.0.1` and commit.
+- The selection record is `.skill-profile.json`, and the README badge row is generated.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added
