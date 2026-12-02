@@ -1,0 +1,15 @@
+{
+  "selected": {
+    "DATA.md": {
+      "why": "users must initialize the companion, and retention and interrupted transactions matter"
+    },
+    "README_CN.md": {
+      "why": "Chinese-facing repo"
+    },
+    "ROADMAP.md": {
+      "why": "committed public work"
+    }
+  },
+  "pending": {},
+  "declined": {}
+}

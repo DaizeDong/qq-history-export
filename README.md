@@ -6,6 +6,8 @@ the decoding key verified against independent evidence before any archive is rep
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
+English | [中文](README_CN.md)
+
 ## What It Is
 
 A Claude Code skill for the user's own account on classic mobile QQ (`com.tencent.mobileqq`, the
@@ -18,8 +20,8 @@ PRIVATE companion repository.
 It is not a QQ NT exporter, a rooting tool or an attachment downloader. It does not install root,
 patch QQ, or start or stop the application.
 
-Why it demands key evidence and a frozen snapshot, and how storage is selected, is in
-[SKILL.md](skills/qq-history-export/SKILL.md). Commands and failure recovery are in
+Why it demands key evidence and a frozen snapshot is in [PHILOSOPHY.md](PHILOSOPHY.md); how to
+set up and keep the private storage is in [DATA.md](DATA.md). Commands and failure recovery are in
 [workflow.md](skills/qq-history-export/reference/workflow.md); the schema and cipher are in
 [reverse-engineering.md](skills/qq-history-export/reference/reverse-engineering.md).
 
@@ -38,7 +40,8 @@ pip install -e "$(git config --get fleet.guards)"
 ```
 
 Then point `QQ_HISTORY_EXPORT_CONFIG` at a private companion clone that has a `data/` directory.
-Its layout is declared in [storage.contract.json](storage.contract.json).
+[DATA.md](DATA.md) walks through initializing it; the layout is declared in
+[storage.contract.json](storage.contract.json).
 
 Requirements: Python 3.11 or newer, adb, an already rooted Android device or emulator with
 `sha256sum`, a running classic QQ client, and matching Frida 16.x Python and server builds with
@@ -54,6 +57,14 @@ the Java bridge.
 - The evidence bundle is an unsigned local observation record, not a proof from QQ.
 - Full decoding coverage of one snapshot does not establish whole-account completeness, and
   compatibility with a given device, client or Frida build must be checked on that device.
+
+## Documents
+
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [DATA.md](DATA.md)
+- [ROADMAP.md](ROADMAP.md)
+- [README_CN.md](README_CN.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
 ## Acknowledgements and Citation
 
