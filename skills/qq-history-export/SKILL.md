@@ -27,7 +27,9 @@ Each invariant's reason and the alternative it rejects are in
   `QQ_HISTORY_EXPORT_DATA_DIR` selects the companion's `data/` child directly and takes
   precedence over `QQ_HISTORY_EXPORT_CONFIG`, which selects the companion root; shared
   fleet_guards discovery follows. Clear an inherited DATA_DIR before switching CONFIG. A
-  companion without `data/` is uninitialized and stops before device access or output creation.
+  companion without `data/` or without the `.skill-config.json` stamp written by
+  `scripts/config_cli.py init` (or `migrate --apply` for an older companion) is uninitialized and
+  stops before device access or output creation.
   Writers resolve the final file and its lock and partial paths inside that `data/` directory,
   outside this source tree, on ordinary single-link files with no `.git` component, before
   creation and again before promotion. The check is path-only; commit and push hooks keep DATA
@@ -46,6 +48,8 @@ export scope. An explicit export request permits its necessary device reads; a m
 review request alone does not.
 
 For exact commands, flags and failure recovery, read [reference/workflow.md](reference/workflow.md).
+Read [CONFIG.md](../../CONFIG.md) before setting up, checking or migrating the companion, or
+changing the saved device serial, Frida host, server binary or scan time.
 For schema or cipher details, read [reference/reverse-engineering.md](reference/reverse-engineering.md).
 
 ## Pipeline

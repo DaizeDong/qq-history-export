@@ -10,12 +10,20 @@ import sys
 
 from qq_pull import adb, list_account_dbs
 from qq_storage import private_path
+from skill_config import ConfigProblem, load_config
 
 
-def diagnose(serial='', device=False, server_binary='frida-server'):
+def diagnose(cli=None, device=False):
+    """Readiness report; settings come from the companion, with flags in `cli` overriding them."""
     checks = []
     def record(name, ready, detail):
         checks.append(dict(check=name, ready=bool(ready), detail=detail))
+    try:
+        cfg = load_config(__file__, cli=dict(cli or {}))
+        record('configuration', True, 'settings loaded from %s' % cfg.root)
+    except ConfigProblem as exc:
+        cfg = None
+        record('configuration', False, str(exc))
     record('adb', shutil.which('adb') is not None, 'executable discovery')
     try:
         version = importlib.metadata.version('frida')
@@ -27,7 +35,11 @@ def diagnose(serial='', device=False, server_binary='frida-server'):
         record('private-storage', True, 'companion data/ resolved outside the source tree; no probe file written')
     except (OSError, RuntimeError, ValueError) as exc:
         record('private-storage', False, str(exc))
-    if device:
+    if device and cfg is None:
+        record('device-readiness', False, 'device checks need loaded settings; fix the configuration check first')
+    elif device:
+        serial = cfg.get('settings', '/device/serial') or ''
+        server_binary = cfg.get('settings', '/frida/server_binary')
         try:
             record('device-root', adb(serial, 'shell', 'id -u').stdout.strip() == '0', 'existing root required')
             package = adb(serial, 'shell', 'dumpsys package com.tencent.mobileqq').stdout
@@ -46,10 +58,12 @@ def diagnose(serial='', device=False, server_binary='frida-server'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', action='store_true')
-    parser.add_argument('--serial', default='')
-    parser.add_argument('--server-binary', default='frida-server')
-    args = parser.parse_args()
-    result = diagnose(args.serial, args.device, args.server_binary)
+    parser.add_argument('--serial', default=argparse.SUPPRESS, help='overrides settings /device/serial for this run')
+    parser.add_argument('--server-binary', default=argparse.SUPPRESS,
+                        help='overrides settings /frida/server_binary for this run')
+    args = vars(parser.parse_args())
+    device = args.pop('device')
+    result = diagnose(args, device)
     print(json.dumps(result, indent=2))
     return 1 if result['status'] == 'not_ready' else 0
 

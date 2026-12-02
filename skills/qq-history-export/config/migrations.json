@@ -1,0 +1,9 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "identity",
+      "summary": "Adopt config.schema.json; device serial, Frida host and server binary, and the key-scan time become settings with the former flag defaults, and the flags still override them for one run",
+      "legacy_markers": ["data/qq_db_pull/**", "data/qq_keys/**", "data/qq_json/**", "data/qq_export/**", "data/qq_organized/**"]
+    }
+  ]
+}

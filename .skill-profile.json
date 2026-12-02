@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "selected": {
     "DATA.md": {
       "why": "users must initialize the companion, and retention and interrupted transactions matter"

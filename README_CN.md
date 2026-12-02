@@ -2,8 +2,13 @@
 
 把经典移动版 QQ 的文本聊天记录从已 root 的 Android 设备导出成私有 JSONL。解码用的密钥先拿独立证据验证，全部消息都解对了才替换旧归档。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 [English](README.md) | 中文
 
@@ -15,7 +20,7 @@
 
 ## 数据放在哪
 
-数据库、密钥证据和导出结果只写进一个单独克隆的私有伴生仓，不会出现在本仓库里。初始化和保留规则见 [DATA.md](DATA.md)。
+数据库、密钥证据和导出结果只写进一个单独克隆的私有伴生仓，不会出现在本仓库里。初始化和保留规则见 [DATA.md](DATA.md)。设备序列号、Frida 地址和扫描时长这些设置也存在伴生仓里，每项的默认值和命令行覆盖方式见 [CONFIG.md](CONFIG.md)。
 
 ## 安装与使用
 

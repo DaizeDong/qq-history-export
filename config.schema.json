@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:qq-history-export",
+  "title": "QQ History Export Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "settings"
+  ],
+  "properties": {
+    "settings": {
+      "$ref": "#/$defs/settings"
+    }
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "qq-history-export",
+    "discovery": {
+      "env": "QQ_HISTORY_EXPORT_CONFIG",
+      "sibling": "qq-history-export-config"
+    },
+    "documents": {
+      "settings": {
+        "artifact": "config-settings"
+      }
+    },
+    "env": {
+      "QQ_HISTORY_EXPORT_DATA_DIR": {
+        "type": "string",
+        "description": "Selects the companion's data/ directory directly; DATA resolution prefers it over QQ_HISTORY_EXPORT_CONFIG, so clear an inherited value before switching companions."
+      }
+    },
+    "commands": {
+      "cli": "skills/qq-history-export/scripts/config_cli.py"
+    }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Machine and capture choices for the device commands; overrides only.",
+      "required": [
+        "device",
+        "frida",
+        "keyfind"
+      ],
+      "properties": {
+        "device": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which attached Android device the pull and doctor commands address.",
+          "properties": {
+            "serial": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "default": null,
+              "x-scope": "per-machine",
+              "x-cli": "--serial",
+              "examples": [
+                "emulator-5554"
+              ],
+              "description": "adb serial of the device to read; null means the single attached device, and several attached devices then stop the command.",
+              "x-doc": "qq_pull.py and qq_doctor.py --device pass it to adb -s. Set it once on a machine that keeps several devices attached; --serial overrides it for one run."
+            }
+          }
+        },
+        "frida": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How the Frida 16 server on the device is reached and checked.",
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^ :]+:[0-9]{1,5}$",
+              "default": "127.0.0.1:27044",
+              "x-scope": "per-machine",
+              "x-cli": "--host",
+              "description": "host:port of the forwarded Frida server that qq_keyfind.py attaches through."
+            },
+            "server_binary": {
+              "type": "string",
+              "minLength": 1,
+              "default": "frida-server",
+              "x-scope": "per-machine",
+              "x-cli": "--server-binary",
+              "description": "Device path or name of the Frida server executable whose version qq_doctor.py --device compares with Python Frida."
+            }
+          }
+        },
+        "keyfind": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How long key recovery observes the running client.",
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120,
+              "default": 20,
+              "x-scope": "shared",
+              "x-cli": "--seconds",
+              "description": "Seconds qq_keyfind.py scans the running client's heap for decoded message pairs."
+            }
+          }
+        }
+      }
+    }
+  }
+}

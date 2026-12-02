@@ -14,6 +14,7 @@ import uuid
 
 from qq_database import inspect_database, sha256
 from qq_storage import OutputCleanupError, atomic_output, private_path
+from skill_config import ConfigProblem, load_config
 
 DB_DIR = '/data/data/com.tencent.mobileqq/databases'
 
@@ -92,16 +93,18 @@ def pull_database(serial, uin, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--serial', default='')
+    parser.add_argument('--serial', default=argparse.SUPPRESS, help='overrides settings /device/serial for this run')
     parser.add_argument('--uin', default='')
     parser.add_argument('--out', required=True, help='new path inside the private companion data directory')
     args = parser.parse_args()
     try:
-        print(json.dumps(pull_database(args.serial, args.uin, args.out)))
+        cfg = load_config(__file__, cli=vars(args))
+        serial = cfg.get('settings', '/device/serial') or ''
+        print(json.dumps(pull_database(serial, args.uin, args.out)))
     except OutputCleanupError as exc:
         print(json.dumps(exc.receipt), file=sys.stderr)
         return 1
-    except (RuntimeError, OSError, ValueError) as exc:
+    except (ConfigProblem, RuntimeError, OSError, ValueError) as exc:
         print('Pull failed: '+str(exc), file=sys.stderr)
         return 1
     return 0

@@ -3,8 +3,13 @@
 Export your classic mobile QQ text history from a rooted Android device into private JSONL, with
 the decoding key verified against independent evidence before any archive is replaced.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 English | [中文](README_CN.md)
 
@@ -21,7 +26,8 @@ It is not a QQ NT exporter, a rooting tool or an attachment downloader. It does 
 patch QQ, or start or stop the application.
 
 Why it demands key evidence and a frozen snapshot is in [PHILOSOPHY.md](PHILOSOPHY.md); how to
-set up and keep the private storage is in [DATA.md](DATA.md). Commands and failure recovery are in
+set up and keep the private storage is in [DATA.md](DATA.md); every setting it reads, with its
+default and override, is in [CONFIG.md](CONFIG.md). Commands and failure recovery are in
 [workflow.md](skills/qq-history-export/reference/workflow.md); the schema and cipher are in
 [reverse-engineering.md](skills/qq-history-export/reference/reverse-engineering.md).
 
@@ -37,13 +43,16 @@ For a source checkout, with the local fleet-guards checkout named by `git config
 git clone https://github.com/DaizeDong/qq-history-export.git
 cd qq-history-export && git config core.hooksPath .githooks
 pip install -e "$(git config --get fleet.guards)"
+pip install -r requirements.txt
 ```
 
-Then point `QQ_HISTORY_EXPORT_CONFIG` at a private companion clone that has a `data/` directory.
-[DATA.md](DATA.md) walks through initializing it; the layout is declared in
-[storage.contract.json](storage.contract.json).
+Then create an empty private repository, clone it outside this checkout, point
+`QQ_HISTORY_EXPORT_CONFIG` at the clone and run
+`python skills/qq-history-export/scripts/config_cli.py init`. [DATA.md](DATA.md) walks through it;
+the layout is declared in [storage.contract.json](storage.contract.json) and the settings in
+[config.schema.json](config.schema.json).
 
-Requirements: Python 3.11 or newer, adb, an already rooted Android device or emulator with
+Requirements: Python 3.11 or newer, `jsonschema>=4.17`, adb, an already rooted Android device or emulator with
 `sha256sum`, a running classic QQ client, and matching Frida 16.x Python and server builds with
 the Java bridge.
 
@@ -62,6 +71,7 @@ the Java bridge.
 
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [DATA.md](DATA.md)
+- [CONFIG.md](CONFIG.md)
 - [ROADMAP.md](ROADMAP.md)
 - [README_CN.md](README_CN.md)
 - [CHANGELOG.md](CHANGELOG.md)

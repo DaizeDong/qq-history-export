@@ -9,16 +9,23 @@ artifacts, their producers, consumers and retention rules are declared once, in
 
 1. Create a private repository on your Git host first, before any real data exists, and clone it
    outside this checkout.
-2. Create a `data/` directory at the clone's root.
-3. Point `QQ_HISTORY_EXPORT_CONFIG` at the clone's root, or `QQ_HISTORY_EXPORT_DATA_DIR` at its
-   `data/` directory. DATA_DIR takes precedence over CONFIG, and shared `fleet_guards` companion
-   discovery follows both, so clear an inherited DATA_DIR before switching CONFIG.
-4. Run `python scripts/qq_doctor.py` from `skills/qq-history-export`. Its `private-storage` check
-   reports whether the `data/` directory resolved, without writing a probe file.
+2. Point `QQ_HISTORY_EXPORT_CONFIG` at the clone's root and run
+   `python skills/qq-history-export/scripts/config_cli.py init`. It writes the `.companion`
+   marker, the `.skill-config.json` stamp, `.gitignore` and `data/`; commit them in the companion.
+   `QQ_HISTORY_EXPORT_DATA_DIR` may instead name the `data/` directory; it takes precedence over
+   CONFIG for DATA, so clear an inherited DATA_DIR before switching CONFIG.
+3. Optionally save machine choices, for example
+   `config_cli.py set settings /device/serial <serial>`; [CONFIG.md](CONFIG.md) lists every
+   setting and its default.
+4. Run `python scripts/qq_doctor.py` from `skills/qq-history-export`. Its `configuration` and
+   `private-storage` checks report whether the settings loaded and the `data/` directory resolved,
+   without writing a probe file.
 
 Until this is done, the companion is uninitialized: the doctor reports `not_ready`, and every
 writing command stops with an error before it contacts the device or creates an output. There is
-no fallback location.
+no fallback location. A companion that already holds DATA from a release before 1.1.0 has no
+stamp; run `config_cli.py migrate`, then `migrate --apply --previous-release <its release>`, and
+commit.
 
 ## What the Write Check Covers
 

@@ -14,13 +14,19 @@ python scripts/qq_keyfind.py --db qq_db_pull/candidate.db --owner 10000 --out qq
 python scripts/qq_decode.py --db qq_db_pull/candidate.db --evidence qq_keys/recovery.json --out qq_json/messages.jsonl
 ```
 
-Doctor defaults to local dependency and private-storage checks without contacting a device or
-writing a probe file. For the authorized export, add `--device --serial <selected-device>` to
-check existing root, classic-client version, account files and an exact Frida Python/server
-version match. Use `--server-binary` if the device's server executable has a different path.
-Readiness does not claim that an actual export was tested.
+`--serial`, `--server-binary`, `--host` and `--seconds` override, for one run, the companion
+settings `/device/serial`, `/frida/server_binary`, `/frida/host` and `/keyfind/seconds`; their
+defaults and the `config_cli.py set` commands are in [CONFIG.md](../../../CONFIG.md). `--uin`,
+`--pid`, `--db`, `--owner` and `--out` name one run's inputs and are never saved.
 
-For multiple devices, add `--serial` to pull. Multiple accounts require `--uin`; discovery never
+Doctor defaults to configuration, local dependency and private-storage checks without contacting
+a device or writing a probe file. For the authorized export, add `--device` (and `--serial
+<selected-device>` unless the setting already names it) to check existing root, classic-client
+version, account files and an exact Frida Python/server version match. Set `--server-binary` or
+the setting if the device's server executable has a different path. Readiness does not claim that
+an actual export was tested.
+
+For multiple devices, set `/device/serial` or add `--serial` to pull. Multiple accounts require `--uin`; discovery never
 chooses an arbitrary first account. Root must already be available through adb shell. A snapshot
 with an active WAL/journal is rejected. Obtain a stable snapshot yourself before retrying; this
 tool does not stop the application to force one.
@@ -35,7 +41,7 @@ unverified until the obfuscated selfuin/sender fields can be checked after key r
 
 Recovery attaches to an already running QQ client. Open two distinct longer messages that also
 exist in the snapshot; do not spawn or patch the app. The default Frida endpoint is loopback port
-27044; change `--host` or `--pid` for the selected device. Python/server Frida 16.x must match and
+27044; change `/frida/host` (or `--host`) or `--pid` for the selected device. Python/server Frida 16.x must match and
 provide Java. `--seconds` is bounded to 1..120. Incomplete scans and ambiguous message identities
 fail. The private evidence bundle records key bytes, distinct plaintext observations, exact row
 identities, period, database hash and a separate UTF-8 decoding rate.

@@ -13,6 +13,7 @@ from qq_database import inspect_database, standalone_snapshot
 from qq_decode import decode_rate
 from qq_evidence import evidence_from_pairs
 from qq_storage import OutputCleanupError, private_path, reject_input_alias, write_bundle
+from skill_config import ConfigProblem, load_config
 
 MAIN_PROCESS = 'com.tencent.mobileqq'
 
@@ -134,15 +135,18 @@ def main():
     parser.add_argument('--db', required=True)
     parser.add_argument('--owner', required=True)
     parser.add_argument('--out', required=True, help='private key/evidence JSON bundle')
-    parser.add_argument('--host', default='127.0.0.1:27044')
+    parser.add_argument('--host', default=argparse.SUPPRESS, help='overrides settings /frida/host for this run')
     parser.add_argument('--pid', type=int, default=0)
-    parser.add_argument('--seconds', type=int, default=20)
+    parser.add_argument('--seconds', type=int, default=argparse.SUPPRESS,
+                        help='overrides settings /keyfind/seconds for this run')
     args = parser.parse_args()
     try:
+        cfg = load_config(__file__, cli=vars(args))
         db = private_path(args.db)
         output = private_path(args.out)
         reject_input_alias(output, [db], database=db)
-        bundle = recover_key(db, args.owner, args.host, args.pid, args.seconds)
+        bundle = recover_key(db, args.owner, cfg.get('settings', '/frida/host'), args.pid,
+                             cfg.get('settings', '/keyfind/seconds'))
         write_bundle(output, bundle)
         print(json.dumps(dict(status='known_plaintext_verified', owner_verified=True,
                               period=bundle['period'], matched_pairs=len(bundle['known_pairs']),
@@ -150,7 +154,7 @@ def main():
     except OutputCleanupError as exc:
         print(json.dumps(exc.receipt), file=sys.stderr)
         return 1
-    except (RuntimeError, OSError, ValueError, ImportError) as exc:
+    except (ConfigProblem, RuntimeError, OSError, ValueError, ImportError) as exc:
         print('Recovery failed: '+str(exc), file=sys.stderr)
         return 1
     return 0

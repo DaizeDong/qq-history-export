@@ -1,0 +1,12 @@
+{
+  "device": {
+    "serial": "emulator-5554"
+  },
+  "frida": {
+    "host": "127.0.0.1:27044",
+    "server_binary": "frida-server"
+  },
+  "keyfind": {
+    "seconds": 20
+  }
+}
