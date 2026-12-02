@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.0.1] - 2026-12-02
+
+### Added
+- PHILOSOPHY.md states what the exporter optimizes for, its boundaries and the reason behind each SKILL.md invariant; SKILL.md links to it.
+- DATA.md explains how to initialize, relocate and clean up the private companion.
+- ROADMAP.md lists planned HTML output, offline key recovery and richer message types.
+- README_CN.md is back as a short Chinese card linking to the English README.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `a2e80a4`; earlier history is in git.
