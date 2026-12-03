@@ -1,5 +1,9 @@
 # Private Export Storage
 
+<!-- generated:languages -->
+**English** | [简体中文](DATA_CN.md)
+<!-- /generated:languages -->
+
 Every pulled database, recovery bundle and export is real chat data. It lives only in the `data/`
 directory of a separately cloned PRIVATE companion repository, never in this tool repository. The
 artifacts, their producers, consumers and retention rules are declared once, in

@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
+  "creator_language": "zh-CN",
+  "paired": [
+    "DATA.md"
+  ],
   "selected": {
     "DATA.md": {
       "why": "users must initialize the companion, and retention and interrupted transactions matter"
-    },
-    "README_CN.md": {
-      "why": "Chinese-facing repo"
     },
     "ROADMAP.md": {
       "why": "committed public work"
