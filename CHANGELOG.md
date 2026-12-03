@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.2] - 2026-12-02
+
+### Added
+- README_CN.md is a full Chinese README, and DATA_CN.md is a Chinese copy of DATA.md; both pairs carry a language switcher under the title.
+
+### Changed
+- `.skill-profile.json` records `creator_language` zh-CN and pairs DATA.md. The README install command and documents list are generated in both languages.
+
 ## [1.1.1] - 2026-12-02
 
 ### Fixed
