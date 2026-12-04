@@ -5,7 +5,7 @@ type: software
 authors:
   - alias: DaizeDong
 abstract: "Exports supported text messages from a classic mobile QQ SQLite snapshot (com.tencent.mobileqq, pre-NT 8.x) on a rooted Android device into private JSONL. Frida 16 observes decoded messages in the running client to recover and verify the repeating XOR field key; decoding then runs offline."
-version: "2.0.1"
+version: "2.0.2"
 date-released: "2026-12-04"
 license: MIT
 repository-code: "https://github.com/DaizeDong/qq-history-export"
