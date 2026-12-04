@@ -7,7 +7,7 @@ To upgrade a companion after a release, run `python skills/qq-history-export/scr
 ## First Setup
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `QQ_HISTORY_EXPORT_CONFIG`, then `QQ_HISTORY_EXPORT_DATA_DIR` when it ends in `data`, then a proven sibling `qq-history-export-config`.
+Discovery: `--config-dir`, then `QQ_HISTORY_EXPORT_CONFIG`, then a proven sibling `qq-history-export-config`; `QQ_HISTORY_EXPORT_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/qq-history-export/scripts/config_cli.py init --config-dir <private-clone>
