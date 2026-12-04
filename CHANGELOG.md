@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.0] - 2026-12-04
+
+### Changed
+- The private companion follows `layout.json`, one described tree, instead of `storage.contract.json`. Each pull creates one capture folder, `data/captures/<account>-<utc yyyymmdd>-<hhmmss>/`, holding `database.db`, `evidence.json` and `messages.jsonl`.
+- `qq_pull.py` no longer takes `--out`; it opens a new capture and prints its id. `qq_keyfind.py` and `qq_decode.py` take `--capture ID` instead of `--db`, `--evidence` and `--out`; `--owner` defaults to the capture's account.
+- Frozen working copies live in the machine-local `snapshots` node instead of beside the database, so a crash cannot leave a database copy inside the versioned companion.
+- `QQ_HISTORY_EXPORT_DATA_DIR` is retired and refused; point `QQ_HISTORY_EXPORT_CONFIG` at the companion root.
+
+### Upgrade
+- Run `config_cli.py migrate`, then `migrate --apply`, regenerate the companion README and commit. Captures written by 1.x under `qq_db_pull/`, `qq_keys/` and `qq_json/` carry caller-chosen names and are listed as unowned; move each database, bundle and export into one capture folder by hand.
+
 ## [1.1.2] - 2026-12-02
 
 ### Added
