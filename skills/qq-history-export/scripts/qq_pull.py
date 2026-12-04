@@ -13,7 +13,7 @@ import sys
 import uuid
 
 from qq_database import inspect_database, sha256
-from qq_storage import OutputCleanupError, atomic_output, private_path
+from qq_storage import OutputCleanupError, atomic_output, capture_file, new_capture
 from skill_config import ConfigProblem, load_config
 
 DB_DIR = '/data/data/com.tencent.mobileqq/databases'
@@ -49,16 +49,15 @@ def _no_live_journal(serial, source):
     adb(serial, 'shell', 'test ! -s '+shlex.quote(source+'-wal')+' && test ! -s '+shlex.quote(source+'-journal'))
 
 
-def pull_database(serial, uin, output):
-    output = private_path(output)
-    if output.exists():
-        raise FileExistsError('output already exists; select a new candidate path')
+def pull_database(serial, uin):
     accounts = list_account_dbs(serial)
     uin = uin or (accounts[0] if len(accounts) == 1 else '')
     if not uin or uin not in accounts:
         raise ValueError('select one listed classic QQ account with --uin')
     if adb(serial, 'shell', 'id -u').stdout.strip() != '0':
         raise RuntimeError('adb shell is not root; this client requires existing root access')
+    capture = new_capture(uin)
+    output = capture_file('capture-database', capture)
     source = DB_DIR+'/'+uin+'.db'
     staging = '/data/local/tmp/qq-export-'+uuid.uuid4().hex+'.db'
     _no_live_journal(serial, source)
@@ -85,9 +84,9 @@ def pull_database(serial, uin, output):
                 raise RuntimeError(detail) from cleanup_error
         if failure is not None:
             raise failure
-        if output.exists() or private_path(output) != output:
+        if output.exists() or capture_file('capture-database', capture) != output:
             raise RuntimeError('candidate destination changed; refusing overwrite')
-    return dict(status='pulled_candidate', selected_owner=uin, owner_verified=False,
+    return dict(status='pulled_candidate', capture=capture, selected_owner=uin, owner_verified=False,
                 ownership_evidence='source_filename_only', database_sha256=before, output=str(output))
 
 
@@ -95,12 +94,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', default=argparse.SUPPRESS, help='overrides settings /device/serial for this run')
     parser.add_argument('--uin', default='')
-    parser.add_argument('--out', required=True, help='new path inside the private companion data directory')
     args = parser.parse_args()
     try:
         cfg = load_config(__file__, cli=vars(args))
         serial = cfg.get('settings', '/device/serial') or ''
-        print(json.dumps(pull_database(serial, args.uin, args.out)))
+        print(json.dumps(pull_database(serial, args.uin)))
     except OutputCleanupError as exc:
         print(json.dumps(exc.receipt), file=sys.stderr)
         return 1

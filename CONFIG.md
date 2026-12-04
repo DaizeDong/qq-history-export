@@ -1,6 +1,6 @@
 # Configuration
 
-Everything qq-history-export reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, the storage contract and the migrations, and the prose around them covers workflows.
+Everything qq-history-export reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, layout.json and the migrations, and the prose around them covers workflows.
 
 To upgrade a companion after a release, run `python skills/qq-history-export/scripts/config_cli.py migrate`, read the plan, then rerun it with `--apply` and commit in the companion.
 
@@ -56,13 +56,12 @@ No secrets are declared.
 ## Environment
 
 <!-- generated:config-env -->
-| Variable | Type | Description |
-|---|---|---|
-| `QQ_HISTORY_EXPORT_DATA_DIR` | string | Selects the companion's data/ directory directly; DATA resolution prefers it over QQ_HISTORY_EXPORT_CONFIG, so clear an inherited value before switching companions. |
+No runtime variables beyond the field overrides above.
 <!-- /generated:config-env -->
 
 ## Versions
 
 <!-- generated:config-versions -->
 - Schema 1 (identity): Adopt config.schema.json; device serial, Frida host and server binary, and the key-scan time become settings with the former flag defaults, and the flags still override them for one run.
+- Schema 2 (layout): Adopt layout.json: each database pull becomes one capture folder holding its database, key evidence and export under fixed names; frozen working copies move to the machine-local root; QQ_HISTORY_EXPORT_DATA_DIR is retired in favor of QQ_HISTORY_EXPORT_CONFIG.
 <!-- /generated:config-versions -->

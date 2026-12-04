@@ -10,7 +10,7 @@
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v1.1.2](https://img.shields.io/badge/Version-v1.1.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -39,7 +39,7 @@ pip install -e "$(git config --get fleet.guards)"
 pip install -r requirements.txt
 ```
 
-接着建一个空的私有仓库，克隆到这个检出之外，把 `QQ_HISTORY_EXPORT_CONFIG` 指向克隆目录，然后运行 `python skills/qq-history-export/scripts/config_cli.py init`。完整步骤见 [DATA_CN.md](DATA_CN.md)；目录布局声明在 [storage.contract.json](storage.contract.json)，设置项声明在 [config.schema.json](config.schema.json)。
+接着建一个空的私有仓库，克隆到这个检出之外，把 `QQ_HISTORY_EXPORT_CONFIG` 指向克隆目录，然后运行 `python skills/qq-history-export/scripts/config_cli.py init`。完整步骤见 [DATA_CN.md](DATA_CN.md)；目录布局声明在 [layout.json](layout.json)，设置项声明在 [config.schema.json](config.schema.json)。
 
 运行环境：Python 3.11 及以上、`jsonschema>=4.17`、adb、一台已经 root 且带 `sha256sum` 的 Android 设备或模拟器、正在运行的经典版 QQ 客户端，以及版本一致、带 Java bridge 的 Frida 16.x Python 端和 server 端。
 

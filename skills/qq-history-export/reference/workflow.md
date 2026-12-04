@@ -1,7 +1,9 @@
 # Classic QQ Export Workflow
 
 Storage selection and the path-only write check are the third invariant in
-[SKILL.md](../SKILL.md). Every output path below is relative to the companion `data/` directory.
+[SKILL.md](../SKILL.md). The commands name a capture by its id, never a path: `qq_pull.py` creates
+`data/captures/<account>-<utc yyyymmdd>-<hhmmss>/` and prints the id, and the later stages read and
+write that folder's `database.db`, `evidence.json` and `messages.jsonl`.
 
 ## Commands and Device Selection
 
@@ -9,15 +11,16 @@ Run from this skill's directory (`skills/qq-history-export`). The account 10000 
 
 ```bash
 python scripts/qq_doctor.py
-python scripts/qq_pull.py --uin 10000 --out qq_db_pull/candidate.db
-python scripts/qq_keyfind.py --db qq_db_pull/candidate.db --owner 10000 --out qq_keys/recovery.json
-python scripts/qq_decode.py --db qq_db_pull/candidate.db --evidence qq_keys/recovery.json --out qq_json/messages.jsonl
+python scripts/qq_pull.py --uin 10000                     # prints "capture": "10000-20260101-120000"
+python scripts/qq_keyfind.py --capture 10000-20260101-120000
+python scripts/qq_decode.py --capture 10000-20260101-120000
 ```
 
 `--serial`, `--server-binary`, `--host` and `--seconds` override, for one run, the companion
 settings `/device/serial`, `/frida/server_binary`, `/frida/host` and `/keyfind/seconds`; their
 defaults and the `config_cli.py set` commands are in [CONFIG.md](../../../CONFIG.md). `--uin`,
-`--pid`, `--db`, `--owner` and `--out` name one run's inputs and are never saved.
+`--pid`, `--capture` and `--owner` (default: the capture's account) name one run's inputs and are
+never saved.
 
 Doctor defaults to configuration, local dependency and private-storage checks without contacting
 a device or writing a probe file. For the authorized export, add `--device` (and `--serial
@@ -48,18 +51,18 @@ identities, period, database hash and a separate UTF-8 decoding rate.
 
 Decode requires that bundle, never just an unverified key string. It checks complete known pairs,
 account fields, schema and the stable database hash. Recovery and decoding each use one frozen
-copy beside the private input, read with SQLite immutable mode. All stages reuse the same bytes;
+copy in the machine-local `snapshots` node, read with SQLite immutable mode. All stages reuse the same bytes;
 the source hash and live-journal checks run again before promotion. Temporary snapshot cleanup
 also completes before export promotion. Valid UTF-8 alone proves nothing about the key.
 Every supported text row must decode before the temporary JSONL replaces an old archive.
 Whitespace-only text is preserved exactly, and its timestamp is validated like every other row.
 NULL/non-numeric message identities fail; signed 64-bit identities are canonicalized and checked
-for uniqueness. Output and lock paths cannot alias the database, its WAL/SHM/journal, or evidence.
+for uniqueness. The database, evidence and export have fixed, distinct names inside the capture.
 Empty exports, malformed timestamps, source changes and pre-promotion failures preserve old bytes.
 
 ## Interrupted Transactions
 
-Transaction locks prevent overlapping writers. Do not overwrite an earlier raw candidate, and
+Transaction locks prevent overlapping writers. Do not overwrite an earlier raw capture, and
 reuse a recovery bundle only when its full database hash still matches. A crash may leave a lock or partial file; inspect
 what the previous operation completed before deleting it. After replacement, cleanup failure
 returns nonzero with `status=committed_cleanup_required`, `committed=true`, the output path and

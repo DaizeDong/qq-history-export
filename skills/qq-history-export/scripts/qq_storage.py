@@ -1,15 +1,18 @@
-"""Resolve QQ runtime artifacts inside the companion data/ directory (path-only checks)."""
+"""Reach QQ captures by layout.json address inside the private companion (path-only checks)."""
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from functools import lru_cache
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import uuid
 
 from qq_database import SIDECARS
 
 ROOT = Path(__file__).resolve().parents[3]
+CAPTURE = re.compile(r'([0-9]{5,20})-[0-9]{8}-[0-9]{6}')
 
 
 def _physical_path(path):
@@ -37,63 +40,57 @@ def _check_data_aliases(path):
         _physical_path(Path(str(path)+suffix))
 
 
-_SELECTORS = ('QQ_HISTORY_EXPORT_DATA_DIR', 'QQ_HISTORY_EXPORT_CONFIG')
-
-
 @lru_cache(maxsize=None)
-def _resolver(root):
+def _layout(selection):
     try:
-        from fleet_guards.runtime import companion_resolver
+        from fleet_guards.runtime import layout
     except ImportError as exc:
         raise RuntimeError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    return companion_resolver(source_root=root)
-
-
-@lru_cache(maxsize=None)
-def _data_base(root, selection):
-    """The companion data/ directory, resolved and checked once per tool root and selector values."""
-    base = _resolver(root).resolve_data_dir('qq-history-export')
-    if base is None:
-        raise RuntimeError('Uninitialized: set QQ_HISTORY_EXPORT_CONFIG to a private companion clone with data/')
-    base = _physical_path(base).resolve()
-    if not base.is_dir():
-        raise RuntimeError('Resolved private data directory does not exist')
-    if base.name != 'data':
-        raise RuntimeError('Storage must use the companion data/ directory declared in storage.contract.json')
-    if base.is_relative_to(root) or root.is_relative_to(base):
+    lay = layout(source_root=str(ROOT))
+    root = lay.companion_root(required=False)
+    if root is None:
+        raise RuntimeError('Uninitialized: set QQ_HISTORY_EXPORT_CONFIG to a private companion clone')
+    root = _physical_path(root).resolve()
+    if not (root/'.skill-config.json').is_file():
+        raise RuntimeError('Uninitialized companion: run config_cli.py init (or migrate --apply)')
+    if root.is_relative_to(ROOT) or ROOT.is_relative_to(root):
         raise RuntimeError('Output requires a companion outside this source repository')
-    return base
+    return lay
 
 
-def private_path(requested):
-    """Resolve a DATA path inside the companion data/ directory. Path-only: no Git or gh runs.
+def layout():
+    """The compiled layout bound to the companion, resolved once per selector value."""
+    return _layout(os.environ.get('QQ_HISTORY_EXPORT_CONFIG'))
 
-    Keeping DATA out of public repositories is enforced at commit and push time by the
-    .githooks shims. Here the companion must already exist, the data directory must be named data/ and
-    sit outside this source tree, and the result must stay inside it on ordinary files. The
-    data directory is resolved once per process for each selector configuration.
-    """
-    base = _data_base(ROOT, tuple(os.environ.get(selector) for selector in _SELECTORS))
-    path = Path(requested).expanduser()
-    path = path if path.is_absolute() else base/path
-    path = _physical_path(path).resolve()
+
+def capture_account(capture):
+    match = CAPTURE.fullmatch(capture or '')
+    if not match:
+        raise ValueError('capture id must look like <account>-<yyyymmdd>-<hhmmss>')
+    return match.group(1)
+
+
+def new_capture(account):
+    """Create a new, empty capture folder for one pull; never reuse an existing one."""
+    capture = account+'-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    capture_account(capture)
+    folder = _physical_path(layout().path('captures', capture=capture))
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    folder.mkdir()
+    return capture
+
+
+def capture_file(address, capture):
+    """The checked path of one part of a capture: capture-database, capture-evidence or capture-export."""
+    capture_account(capture)
+    path = _physical_path(layout().path(address, capture=capture))
     _check_data_aliases(path)
-    if not path.is_relative_to(base):
-        raise RuntimeError('Output must stay inside the separate private data directory')
     return path
 
 
-def reject_input_alias(output, inputs, *, database=None):
-    """Reserve inputs and SQLite sidecars against outputs and their fixed lock paths."""
-    output = Path(output).resolve()
-    protected = [Path(path).resolve() for path in inputs]
-    if database is not None:
-        source = Path(database).resolve()
-        protected.extend(Path(str(source)+suffix) for suffix in SIDECARS)
-    for candidate in (output, output.with_name(output.name+'.lock')):
-        for source in protected:
-            if candidate == source or (candidate.exists() and source.exists() and candidate.samefile(source)):
-                raise ValueError('output or transaction lock aliases a database/input sidecar')
+def scratch_dir():
+    """The machine-local directory for frozen working copies."""
+    return layout().write_path('snapshots')
 
 
 class OutputCleanupError(RuntimeError):
@@ -113,8 +110,8 @@ def atomic_output(path):
     """Exclusive writer with distinct uncommitted and committed cleanup failures."""
     path = Path(path)
     _check_data_aliases(path)
-    lock = private_path(path.with_name(path.name+'.lock'))
-    temporary = private_path(path.with_name('.'+path.name+'-'+uuid.uuid4().hex+'.partial'))
+    lock = _physical_path(path.with_name(path.name+'.lock'))
+    temporary = _physical_path(path.with_name('.'+path.name+'-'+uuid.uuid4().hex+'.partial'))
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_stream = lock.open('x', encoding='utf-8')
     temporary_created = False
@@ -127,7 +124,7 @@ def atomic_output(path):
         temporary_created = True
         os.close(fd)
         yield temporary
-        private_path(temporary)
+        _physical_path(temporary)
         _check_data_aliases(path)
         os.replace(temporary, path)
         committed = True
@@ -148,7 +145,6 @@ def atomic_output(path):
 
 
 def write_bundle(path, bundle):
-    path = private_path(path)
     with atomic_output(path) as temporary:
         temporary.write_text(json.dumps(bundle, ensure_ascii=True, indent=2)+'\n', encoding='utf-8')
     return path

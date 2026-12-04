@@ -13,7 +13,7 @@
     }
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "qq-history-export",
     "discovery": {
       "env": "QQ_HISTORY_EXPORT_CONFIG",
@@ -21,13 +21,7 @@
     },
     "documents": {
       "settings": {
-        "artifact": "config-settings"
-      }
-    },
-    "env": {
-      "QQ_HISTORY_EXPORT_DATA_DIR": {
-        "type": "string",
-        "description": "Selects the companion's data/ directory directly; DATA resolution prefers it over QQ_HISTORY_EXPORT_CONFIG, so clear an inherited value before switching companions."
+        "node": "settings"
       }
     },
     "commands": {

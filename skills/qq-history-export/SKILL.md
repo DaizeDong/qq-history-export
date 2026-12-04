@@ -24,13 +24,12 @@ Each invariant's reason and the alternative it rejects are in
   new one passes.
 - **The archive lives only in the private companion.** Databases, keys, known plaintext and
   output are DATA in a separately cloned PRIVATE versioned companion, never in this repository.
-  `QQ_HISTORY_EXPORT_DATA_DIR` selects the companion's `data/` child directly and takes
-  precedence over `QQ_HISTORY_EXPORT_CONFIG`, which selects the companion root; shared
-  fleet_guards discovery follows. Clear an inherited DATA_DIR before switching CONFIG. A
-  companion without `data/` or without the `.skill-config.json` stamp written by
-  `scripts/config_cli.py init` (or `migrate --apply` for an older companion) is uninitialized and
-  stops before device access or output creation.
-  Writers resolve the final file and its lock and partial paths inside that `data/` directory,
+  `QQ_HISTORY_EXPORT_CONFIG` selects the companion root, then the proven sibling clone; the
+  retired `QQ_HISTORY_EXPORT_DATA_DIR` is refused. A companion without the `.skill-config.json`
+  stamp written by `scripts/config_cli.py init` (or `migrate --apply` for an older companion) is
+  uninitialized and stops before device access or output creation. Code reaches files by their
+  `layout.json` address: each pull is one capture folder holding `capture-database`,
+  `capture-evidence` and `capture-export`. Writers keep these and their lock and partial files
   outside this source tree, on ordinary single-link files with no `.git` component, before
   creation and again before promotion. The check is path-only; commit and push hooks keep DATA
   out of public repositories. There is no in-repository fallback.
@@ -58,8 +57,8 @@ Run `scripts/qq_doctor.py` for local readiness. Add `--device` only within an au
 to verify existing root and client and Frida versions; this does not attach to the application.
 
 1. `scripts/qq_pull.py`: choose the account, check bounded adb calls, reject active SQLite
-   journals, compare stable hashes, validate SQLite and clean the unique staging file. The output
-   must be new. Report `pulled_candidate`, with ownership still unverified because the account
+   journals, compare stable hashes, validate SQLite and clean the unique staging file. Each pull
+   opens a new capture and prints its id. Report `pulled_candidate`, with ownership still unverified because the account
    fields have not been decoded. This creates temporary device files; it does not modify the
    source DB.
 2. `scripts/qq_keyfind.py`: attach to the already running client, require a completed heap scan,
@@ -72,7 +71,8 @@ to verify existing root and client and Frida versions; this does not attach to t
 
 After an interruption or a cleanup receipt, follow the interrupted-transaction section of
 [reference/workflow.md](reference/workflow.md) before retrying: never delete a lock blindly or
-overwrite an earlier raw candidate. Retention per artifact is in `storage.contract.json`.
+overwrite an earlier raw candidate. What each node keeps is described in `layout.json`; retention
+is in [DATA.md](../../DATA.md).
 
 ## Delivery
 

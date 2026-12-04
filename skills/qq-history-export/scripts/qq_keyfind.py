@@ -12,7 +12,7 @@ import time
 from qq_database import inspect_database, standalone_snapshot
 from qq_decode import decode_rate
 from qq_evidence import evidence_from_pairs
-from qq_storage import OutputCleanupError, private_path, reject_input_alias, write_bundle
+from qq_storage import OutputCleanupError, capture_account, capture_file, write_bundle
 from skill_config import ConfigProblem, load_config
 
 MAIN_PROCESS = 'com.tencent.mobileqq'
@@ -132,9 +132,8 @@ def recover_key(db_path, owner, host='127.0.0.1:27044', pid=0, seconds=20, max_p
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', required=True)
-    parser.add_argument('--owner', required=True)
-    parser.add_argument('--out', required=True, help='private key/evidence JSON bundle')
+    parser.add_argument('--capture', required=True, help='capture id printed by qq_pull.py')
+    parser.add_argument('--owner', default='', help='account to verify; defaults to the capture account')
     parser.add_argument('--host', default=argparse.SUPPRESS, help='overrides settings /frida/host for this run')
     parser.add_argument('--pid', type=int, default=0)
     parser.add_argument('--seconds', type=int, default=argparse.SUPPRESS,
@@ -142,10 +141,12 @@ def main():
     args = parser.parse_args()
     try:
         cfg = load_config(__file__, cli=vars(args))
-        db = private_path(args.db)
-        output = private_path(args.out)
-        reject_input_alias(output, [db], database=db)
-        bundle = recover_key(db, args.owner, cfg.get('settings', '/frida/host'), args.pid,
+        owner = args.owner or capture_account(args.capture)
+        db = capture_file('capture-database', args.capture)
+        output = capture_file('capture-evidence', args.capture)
+        if not db.is_file():
+            raise ValueError('capture has no database; pull first')
+        bundle = recover_key(db, owner, cfg.get('settings', '/frida/host'), args.pid,
                              cfg.get('settings', '/keyfind/seconds'))
         write_bundle(output, bundle)
         print(json.dumps(dict(status='known_plaintext_verified', owner_verified=True,

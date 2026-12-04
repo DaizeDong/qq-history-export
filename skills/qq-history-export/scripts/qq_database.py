@@ -50,8 +50,8 @@ class DatabaseSnapshot:
 def standalone_snapshot(source):
     """Freeze bytes once, reuse them across stages, and reject source drift before return.
 
-    Temporary bytes live beside the selected private input. Reentrant validation uses
-    the existing snapshot. Complete this context before promoting any dependent output.
+    Temporary bytes live in the machine-local snapshots node of layout.json. Reentrant
+    validation uses the existing snapshot. Complete this context before promoting any dependent output.
     """
     if isinstance(source, DatabaseSnapshot):
         yield source
@@ -59,7 +59,8 @@ def standalone_snapshot(source):
     source = Path(source).resolve()
     no_live_journal(source)
     before = sha256(source)
-    with tempfile.TemporaryDirectory(prefix='.qq-snapshot-', dir=source.parent) as directory:
+    from qq_storage import scratch_dir
+    with tempfile.TemporaryDirectory(prefix='qq-snapshot-', dir=scratch_dir()) as directory:
         snapshot = DatabaseSnapshot(Path(directory)/'snapshot.db')
         shutil.copyfile(source, snapshot)
         if sha256(snapshot) != before or sha256(source) != before:

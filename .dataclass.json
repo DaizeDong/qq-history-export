@@ -3,21 +3,23 @@
     "TOOL is public code and documentation.",
     "FIXTURE: settings.json.example only, generated from config.schema.json examples by tools/make_fixtures.py; it holds synthetic values and is never read at run time.",
     "DATA is real runtime output and owner configuration (config/, secrets/) in a separate PRIVATE versioned companion, never in this public repository.",
-    "The local fleet-guards checkout (git config fleet.guards) enforces classification at commit time; qq_storage.py resolves through fleet_guards.runtime.companion_resolver and checks paths only; commit and push hooks keep DATA out of public repositories."
+    "The local fleet-guards checkout (git config fleet.guards) enforces classification at commit time; qq_storage.py reaches files by layout.json address through fleet_guards.runtime.layout and checks paths only; commit and push hooks keep DATA out of public repositories."
   ],
-  "_audited": "Pulls, recovery evidence, decoded output and output transaction files contain real runtime DATA. Every writing CLI resolves its destination inside the separate companion data/ directory before device access or writes; temporary files remain beside their private destination. A pull is explicitly an ownership-unverified candidate until key and account-field evidence passes. Decoder promotion is atomic. No raw or decoded archive can fall back into the public tool repository.",
+  "_audited": "2026-12-04: captures (pulled databases, recovery evidence, decoded exports) and their lock and partial files are real runtime DATA. Every writing CLI resolves its capture inside the separate companion through layout.json before device access or writes; frozen working copies go to the machine-local root outside any repository. A pull is an ownership-unverified candidate until key and account-field evidence passes. Decoder promotion is atomic. No raw or decoded archive can fall back into the public tool repository.",
   "data": [
+    "captures/",
     "config/",
     "qq_db_pull/",
     "qq_export/",
     "qq_json/",
     "qq_keys/",
     "qq_organized/",
-    "secrets/"
+    "secrets/",
+    "snapshots/"
   ],
   "data_sealed": [],
   "fixture": [
     "settings.json.example"
   ],
-  "_data_home": "QQ_HISTORY_EXPORT_DATA_DIR or QQ_HISTORY_EXPORT_CONFIG selects an existing private versioned companion data directory. No public or unversioned output fallback."
+  "_data_home": "PRIVATE qq-history-export-config companion laid out by layout.json and found via QQ_HISTORY_EXPORT_CONFIG or the proven sibling; no in-repo fallback."
 }

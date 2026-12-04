@@ -9,7 +9,7 @@ import shutil
 import sys
 
 from qq_pull import adb, list_account_dbs
-from qq_storage import private_path
+from qq_storage import layout
 from skill_config import ConfigProblem, load_config
 
 
@@ -31,8 +31,9 @@ def diagnose(cli=None, device=False):
         version = 'missing'
     record('frida-python', version.startswith('16.'), version)
     try:
-        private_path('qq_export/doctor-probe')
-        record('private-storage', True, 'companion data/ resolved outside the source tree; no probe file written')
+        lay = layout()
+        record('private-storage', True, 'companion %s resolved outside the source tree; snapshots in %s; nothing written'
+               % (lay.companion_root(), lay.local_root()))
     except (OSError, RuntimeError, ValueError) as exc:
         record('private-storage', False, str(exc))
     if device and cfg is None:

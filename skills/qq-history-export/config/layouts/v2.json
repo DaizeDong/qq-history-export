@@ -1,0 +1,55 @@
+{
+  "layout_version": 2,
+  "skill": "qq-history-export",
+  "companion": {
+    "config": {
+      "nodes": {
+        "settings": {
+          "path": "settings.json",
+          "format": "json",
+          "description": "Machine choices for the device commands: device serial, Frida host and server binary, key-scan time; overrides only, absent keys take their defaults."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "captures": {
+          "path": "captures",
+          "each": "{capture}",
+          "params": {"capture": "[0-9]{5,20}-[0-9]{8}-[0-9]{6}"},
+          "description": "One folder per database pull of one account, named <account>-<utc yyyymmdd>-<hhmmss>: the database, the key evidence bound to its hash and the export decoded from both. A .lock or .partial file here marks an interrupted transaction; follow the workflow before removing it.",
+          "nodes": {
+            "capture-database": {
+              "path": "database.db",
+              "format": "sqlite",
+              "schema": "qq_database.py inspect_database; reference/reverse-engineering.md",
+              "description": "The account database exactly as copied from the device; its sha256 binds the evidence. A new pull is a new capture, never an overwrite."
+            },
+            "capture-evidence": {
+              "path": "evidence.json",
+              "format": "json",
+              "schema": "qq_evidence.py validate_evidence, schema_version 1",
+              "description": "Recovered key with its known-plaintext rows and decoded account fields, bound to the database hash. Recollecting it needs the running client, so keep it with its database."
+            },
+            "capture-export": {
+              "path": "messages.jsonl",
+              "format": "jsonl",
+              "schema": "qq_decode.py decode_db records",
+              "rebuild": "python skills/qq-history-export/scripts/qq_decode.py --capture {capture}",
+              "description": "Every supported text message, verified against the evidence and replaced atomically."
+            }
+          }
+        }
+      }
+    }
+  },
+  "local": {
+    "nodes": {
+      "snapshots": {
+        "path": "snapshots",
+        "type": "tree",
+        "description": "Frozen working copies of a capture database for one recovery or decode; removed when it ends and losable after a crash."
+      }
+    }
+  }
+}

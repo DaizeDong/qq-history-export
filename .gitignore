@@ -38,6 +38,8 @@ secrets/
 
 # NEVER commit real QQ data: the pulled encrypted database or any decoded output.
 # These are DATA (declared in .dataclass.json) and belong only in the private companion config.
+captures/
+snapshots/
 qq_db_pull/
 qq_export/
 qq_json/

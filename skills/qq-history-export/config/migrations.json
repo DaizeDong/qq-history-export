@@ -1,9 +1,27 @@
 {
   "transitions": [
     {
-      "from": 0, "to": 1, "kind": "identity",
+      "from": 0,
+      "to": 1,
+      "kind": "identity",
       "summary": "Adopt config.schema.json; device serial, Frida host and server binary, and the key-scan time become settings with the former flag defaults, and the flags still override them for one run",
-      "legacy_markers": ["data/qq_db_pull/**", "data/qq_keys/**", "data/qq_json/**", "data/qq_export/**", "data/qq_organized/**"]
+      "legacy_markers": [
+        "data/qq_db_pull/**",
+        "data/qq_keys/**",
+        "data/qq_json/**",
+        "data/qq_export/**",
+        "data/qq_organized/**"
+      ]
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "kind": "layout",
+      "layout": "v2.json",
+      "summary": "Adopt layout.json: each database pull becomes one capture folder holding its database, key evidence and export under fixed names; frozen working copies move to the machine-local root; QQ_HISTORY_EXPORT_DATA_DIR is retired in favor of QQ_HISTORY_EXPORT_CONFIG",
+      "data_deletes": [
+        "data/.gitkeep"
+      ]
     }
   ]
 }

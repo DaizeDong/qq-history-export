@@ -7,7 +7,7 @@ import sys
 from qq_database import message_identity, open_database, sha256, standalone_snapshot, tables as _tables
 from qq_evidence import validate_evidence
 from qq_field_cipher import decode_field
-from qq_storage import OutputCleanupError, atomic_output, private_path, reject_input_alias
+from qq_storage import OutputCleanupError, atomic_output, capture_file
 
 TEXT_MSGTYPE = -1000
 
@@ -53,8 +53,6 @@ def decode_rate(db_path, key):
 
 
 def export_database(db_path, bundle, output):
-    output = private_path(output)
-    reject_input_alias(output, [db_path], database=db_path)
     count = mine = 0
     with atomic_output(output) as temporary:
         with standalone_snapshot(db_path) as snapshot:
@@ -76,15 +74,14 @@ def export_database(db_path, bundle, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', required=True)
-    parser.add_argument('--evidence', required=True, help='private recovery bundle from qq_keyfind.py')
-    parser.add_argument('--out', required=True, help='path inside the private companion data directory')
+    parser.add_argument('--capture', required=True, help='capture id printed by qq_pull.py')
     args = parser.parse_args()
     try:
-        db = private_path(args.db)
-        evidence = private_path(args.evidence)
-        out = private_path(args.out)
-        reject_input_alias(out, [db, evidence], database=db)
+        db = capture_file('capture-database', args.capture)
+        evidence = capture_file('capture-evidence', args.capture)
+        out = capture_file('capture-export', args.capture)
+        if not (db.is_file() and evidence.is_file()):
+            raise ValueError('capture needs its database and evidence; pull and recover first')
         bundle = json.loads(evidence.read_text(encoding='utf-8'))
         print(json.dumps(export_database(db, bundle, out)))
     except OutputCleanupError as exc:

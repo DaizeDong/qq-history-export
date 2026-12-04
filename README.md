@@ -11,7 +11,7 @@ the decoding key verified against independent evidence before any archive is rep
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v1.1.2](https://img.shields.io/badge/Version-v1.1.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -53,7 +53,7 @@ pip install -r requirements.txt
 Then create an empty private repository, clone it outside this checkout, point
 `QQ_HISTORY_EXPORT_CONFIG` at the clone and run
 `python skills/qq-history-export/scripts/config_cli.py init`. [DATA.md](DATA.md) walks through it;
-the layout is declared in [storage.contract.json](storage.contract.json) and the settings in
+the layout is declared in [layout.json](layout.json) and the settings in
 [config.schema.json](config.schema.json).
 
 Requirements: Python 3.11 or newer, `jsonschema>=4.17`, adb, an already rooted Android device or emulator with
