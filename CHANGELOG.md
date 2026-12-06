@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.1.0] - 2026-12-06
+
+### Added
+
+- Install the plugin from its own Claude Code marketplace. Both READMEs include the Claude Code and skills CLI commands and explain when the export scripts need a full checkout.
+- Compare four QQ exporters by the client or backup you already have and the files you want to keep. Both languages use the same source-linked comparison.
+
+### Changed
+
+- The skill and plugin descriptions identify the supported client, rooted Android requirement and private JSONL output for English and Chinese requests.
+
 ## [2.0.2] - 2026-12-04
 
 ### Fixed
