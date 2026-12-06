@@ -4,7 +4,7 @@
 **English** | [简体中文](README_CN.md)
 <!-- /generated:languages -->
 
-Use this Claude Code skill to export text messages from your own classic QQ chats from a rooted Android phone to a private JSONL file.
+Export your own classic QQ text messages from a rooted Android phone to a private JSONL file with this Claude Code skill.
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
