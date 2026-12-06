@@ -4,7 +4,7 @@
 **English** | [简体中文](README_CN.md)
 <!-- /generated:languages -->
 
-Use this Claude Code skill to export your own classic QQ chat history from a rooted Android phone to a private JSONL file.
+Use this Claude Code skill to export text messages from your own classic QQ chats from a rooted Android phone to a private JSONL file.
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -39,7 +39,7 @@ default and override, is in [CONFIG.md](CONFIG.md). Commands and failure recover
 
 Project documentation checked on 2026-12-06.
 
-- Claude Code 2.1.337 installed and enabled the plugin in a fresh configuration. To reproduce from this checkout, run `claude plugin install qq-history-export --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+- Claude Code 2.1.337 installed and enabled the plugin in a fresh configuration. To reproduce from this checkout, run `claude plugin install qq-history-export --marketplace ./`. (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## Install

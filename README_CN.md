@@ -4,7 +4,7 @@
 [English](README.md) | **简体中文**
 <!-- /generated:languages -->
 
-用这个 Claude Code 技能，可以把自己已 root 的安卓手机上的经典版 QQ 聊天记录导出成 JSONL 文件，存进私有仓库。
+用这个 Claude Code 技能，可以把自己已 root 的安卓手机上的经典版 QQ 文字消息导出成 JSONL 文件，存进私有仓库。
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -32,7 +32,7 @@
 
 资料核对日期为 2026-12-06，项目链接指向各自的说明。
 
-- 在全新的配置中，Claude Code 2.1.337 成功安装并启用了插件。可在仓库根目录运行 `claude plugin install qq-history-export --marketplace ./` 复现。 (2026-12-06, [证据](.claude-plugin/marketplace.json))
+- 在全新的配置中，Claude Code 2.1.337 成功安装并启用了插件。可在仓库根目录运行 `claude plugin install qq-history-export --marketplace ./` 复现。 (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## 安装
