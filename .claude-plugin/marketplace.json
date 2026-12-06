@@ -1,0 +1,28 @@
+{
+  "name": "qq-history-export",
+  "owner": {
+    "name": "DaizeDong"
+  },
+  "metadata": {
+    "description": "Exports classic QQ chat history (pre-NT 8.x) from rooted Android to private JSONL. Use for \"export my QQ text messages\" or \"帮我导出旧版手机 QQ 聊天记录\"."
+  },
+  "plugins": [
+    {
+      "name": "qq-history-export",
+      "source": "./",
+      "description": "Exports classic QQ chat history (pre-NT 8.x) from rooted Android to private JSONL. Use for \"export my QQ text messages\" or \"帮我导出旧版手机 QQ 聊天记录\".",
+      "tags": [
+        "qq",
+        "mobileqq",
+        "tencent",
+        "chat-export",
+        "chat-history",
+        "archive",
+        "jsonl",
+        "android",
+        "rooted-android",
+        "data-export"
+      ]
+    }
+  ]
+}

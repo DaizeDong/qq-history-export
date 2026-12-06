@@ -1,7 +1,7 @@
 {
   "name": "qq-history-export",
   "version": "2.0.2",
-  "description": "Export classic mobile QQ text history from rooted Android into private JSONL, with the XOR key verified by independent evidence. Use for 导出 QQ 聊天记录.",
+  "description": "Exports classic QQ chat history (pre-NT 8.x) from rooted Android to private JSONL. Use for \"export my QQ text messages\" or \"帮我导出旧版手机 QQ 聊天记录\".",
   "author": {
     "name": "DaizeDong"
   },
@@ -14,9 +14,9 @@
     "chat-export",
     "chat-history",
     "archive",
-    "frida",
+    "jsonl",
     "android",
-    "reverse-engineering",
+    "rooted-android",
     "data-export",
     "skill"
   ]

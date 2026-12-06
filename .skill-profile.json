@@ -5,6 +5,9 @@
     "DATA.md"
   ],
   "selected": {
+    "alternatives.json": {
+      "why": "QQ exporters accept different clients and backups and produce different archive formats"
+    },
     "DATA.md": {
       "why": "users must initialize the companion, and retention and interrupted transactions matter"
     },

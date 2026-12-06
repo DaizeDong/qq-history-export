@@ -4,8 +4,7 @@
 **English** | [简体中文](README_CN.md)
 <!-- /generated:languages -->
 
-Export your classic mobile QQ text history from a rooted Android device into private JSONL, with
-the decoding key verified against independent evidence before any archive is replaced.
+Use this Claude Code skill to export your own classic QQ chat history from a rooted Android phone to a private JSONL file.
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -15,17 +14,12 @@ the decoding key verified against independent evidence before any archive is rep
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
-## What It Is
+## What You Can Export
 
-A Claude Code skill for the user's own account on classic mobile QQ (`com.tencent.mobileqq`, the
-pre-NT 8.x line). It pulls a stable SQLite snapshot over adb, recovers the repeating XOR field key
-by observing already decoded messages in the running client with Frida 16, and decodes supported
-text messages offline into one JSONL record per message (`text`, `is_me`, `ctx`, `ts`, `sender`,
-`conv`, `uniseq`). Databases, key evidence and exports are written only to a separately cloned
-PRIVATE companion repository.
-
-It is not a QQ NT exporter, a rooting tool or an attachment downloader. It does not install root,
-patch QQ, or start or stop the application.
+If your messages are still on a phone running classic QQ 8.x (before QQ NT), you can archive
+plain text from both private and group chats. Each line contains one message with its sender,
+timestamp and conversation ID. The exporter checks the account and two known messages against
+the same database snapshot before replacing the archive in your private repository.
 
 Why it demands key evidence and a frozen snapshot is in [PHILOSOPHY.md](PHILOSOPHY.md); how to
 set up and keep the private storage is in [DATA.md](DATA.md); every setting it reads, with its
@@ -33,15 +27,38 @@ default and override, is in [CONFIG.md](CONFIG.md). Commands and failure recover
 [workflow.md](skills/qq-history-export/reference/workflow.md); the schema and cipher are in
 [reverse-engineering.md](skills/qq-history-export/reference/reverse-engineering.md).
 
+## Alternatives
+
+<!-- generated:comparison -->
+| Project | Starting Point | Exported Files |
+|---|---|---|
+| **[qq-history-export](skills/qq-history-export/SKILL.md)** | Your running classic QQ 8.x client (pre-NT) on rooted Android | Private JSONL with one record per plain text message from private or group chats |
+| [QQ-History-Backup](https://github.com/Yiyiyimu/QQ-History-Backup#readme) | An Android QQ data folder copied from the phone or extracted from a phone backup | HTML with QQ emoji and locally available chat images, optionally embedded |
+| [qq-chat-exporter](https://github.com/shuakami/qq-chat-exporter#readme) | Sign in to QQ by QR code on a computer and select chats in the local web interface | HTML, JSON, TXT or Excel, with downloads for images, videos and emoji |
+| [qq-bak-chat-history-export](https://github.com/zywstudy123/qq-bak-chat-history-export#readme) | A decrypted NTQQ database, including history first imported into QQ from a .bak backup | TXT, JSON and CSV for a selected chat, with optional date and keyword filters |
+
+Project documentation checked on 2026-12-06.
+
+- Claude Code 2.1.337 installed and enabled the plugin in a fresh configuration. To reproduce from this checkout, run `claude plugin install qq-history-export --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+<!-- /generated:comparison -->
+
 ## Install
+
+Use the first command in Claude Code 2.1.275 or later, or run the second in a terminal.
 
 <!-- generated:install -->
 ```text
-/plugin install github:DaizeDong/qq-history-export
+/plugin install qq-history-export --marketplace DaizeDong/qq-history-export
+```
+
+```bash
+npx skills add DaizeDong/qq-history-export
 ```
 <!-- /generated:install -->
 
-For a source checkout, with the local fleet-guards checkout named by `git config fleet.guards`:
+The export scripts need the full repository, including `layout.json` and `config.schema.json`.
+If your installer copied only the skill folder, run the scripts from a full checkout. The commands
+below assume `git config fleet.guards` points to a local [fleet-guards](https://github.com/DaizeDong/fleet-guards) checkout.
 
 ```bash
 git clone https://github.com/DaizeDong/qq-history-export.git

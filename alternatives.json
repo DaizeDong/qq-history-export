@@ -1,0 +1,88 @@
+{
+  "checked": "2026-12-06",
+  "criteria": [
+    {
+      "id": "source",
+      "label": {
+        "en": "Starting Point",
+        "zh-CN": "手头有什么"
+      }
+    },
+    {
+      "id": "output",
+      "label": {
+        "en": "Exported Files",
+        "zh-CN": "能导出什么"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "qq-history-export",
+      "url": "skills/qq-history-export/SKILL.md",
+      "self": true,
+      "values": {
+        "source": {
+          "en": "Your running classic QQ 8.x client (pre-NT) on rooted Android",
+          "zh-CN": "已 root 的安卓设备，正在运行 QQ NT 之前的经典版 QQ 8.x"
+        },
+        "output": {
+          "en": "Private JSONL with one record per plain text message from private or group chats",
+          "zh-CN": "私有仓库中的 JSONL，每行一条私聊或群聊文字消息"
+        }
+      }
+    },
+    {
+      "name": "QQ-History-Backup",
+      "url": "https://github.com/Yiyiyimu/QQ-History-Backup#readme",
+      "values": {
+        "source": {
+          "en": "An Android QQ data folder copied from the phone or extracted from a phone backup",
+          "zh-CN": "从安卓手机复制或从手机备份中解出的 QQ 数据目录"
+        },
+        "output": {
+          "en": "HTML with QQ emoji and locally available chat images, optionally embedded",
+          "zh-CN": "HTML 聊天记录，可显示 QQ 表情和本地已有的聊天图片，也可将图片嵌入文件"
+        }
+      }
+    },
+    {
+      "name": "qq-chat-exporter",
+      "url": "https://github.com/shuakami/qq-chat-exporter#readme",
+      "values": {
+        "source": {
+          "en": "Sign in to QQ by QR code on a computer and select chats in the local web interface",
+          "zh-CN": "在电脑上扫码登录 QQ，在本地网页选择会话"
+        },
+        "output": {
+          "en": "HTML, JSON, TXT or Excel, with downloads for images, videos and emoji",
+          "zh-CN": "HTML、JSON、TXT 或 Excel，也可下载图片、视频和表情"
+        }
+      }
+    },
+    {
+      "name": "qq-bak-chat-history-export",
+      "url": "https://github.com/zywstudy123/qq-bak-chat-history-export#readme",
+      "values": {
+        "source": {
+          "en": "A decrypted NTQQ database, including history first imported into QQ from a .bak backup",
+          "zh-CN": "已解密的 NTQQ 数据库，也可以先在 QQ 中导入 .bak 备份再处理数据库"
+        },
+        "output": {
+          "en": "TXT, JSON and CSV for a selected chat, with optional date and keyword filters",
+          "zh-CN": "选定会话的 TXT、JSON 和 CSV，可按日期或关键词筛选"
+        }
+      }
+    }
+  ],
+  "measured": [
+    {
+      "date": "2026-12-06",
+      "result": {
+        "en": "Claude Code 2.1.337 installed and enabled the plugin in a fresh configuration. To reproduce from this checkout, run `claude plugin install qq-history-export --marketplace ./`.",
+        "zh-CN": "在全新的配置中，Claude Code 2.1.337 成功安装并启用了插件。可在仓库根目录运行 `claude plugin install qq-history-export --marketplace ./` 复现。"
+      },
+      "evidence": ".claude-plugin/marketplace.json"
+    }
+  ]
+}

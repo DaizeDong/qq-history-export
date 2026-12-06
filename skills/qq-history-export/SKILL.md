@@ -1,6 +1,6 @@
 ---
 name: qq-history-export
-description: Export your classic mobile QQ text history from rooted Android with verified key evidence and private JSONL. Use for 导出 QQ 聊天记录 or archive QQ chat.
+description: Exports classic QQ chat history (pre-NT 8.x) from rooted Android to private JSONL. Use for "export my QQ text messages" or "帮我导出旧版手机 QQ 聊天记录".
 ---
 
 # QQ History Export

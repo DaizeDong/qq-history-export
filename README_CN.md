@@ -4,7 +4,7 @@
 [English](README.md) | **简体中文**
 <!-- /generated:languages -->
 
-把经典移动版 QQ 的文本聊天记录从已 root 的 Android 设备导出成私有 JSONL。解码用的密钥先拿独立证据验证，验证通过才会替换旧归档。
+用这个 Claude Code 技能，可以把自己已 root 的安卓手机上的经典版 QQ 聊天记录导出成 JSONL 文件，存进私有仓库。
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -14,23 +14,42 @@
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
-## 它是什么
+## 能导出哪些记录
 
-一个 Claude Code skill，只处理你自己账号下的经典移动版 QQ（`com.tencent.mobileqq`，NT 之前的 8.x 系列）。它通过 adb 拉取一份稳定的 SQLite 快照，用 Frida 16 观察正在运行的客户端里已经解码好的消息，借此还原按周期重复的 XOR 字段密钥，再离线把支持的文本消息解码成 JSONL，一条消息一行（字段为 `text`、`is_me`、`ctx`、`ts`、`sender`、`conv`、`uniseq`）。数据库、密钥证据和导出结果只写进一个单独克隆的私有伴生仓。
-
-它不导出 QQ NT，不负责 root，也不下载附件。它不会给设备装 root、不改 QQ，也不会替你启动或关闭应用。
+这个技能适合聊天记录还存在经典版 QQ 8.x（QQ NT 之前的版本）里的用户。它能导出私聊和群聊里的纯文字消息，每行一条，带有发送者、时间和会话编号。工具会用同一份数据库快照核对账号和两条已知消息，通过后才替换私有仓库里的旧归档。
 
 为什么非要密钥证据和冻结快照，见 [PHILOSOPHY.md](PHILOSOPHY.md)。私有存储怎么建、怎么维护，见 [DATA_CN.md](DATA_CN.md)。每项设置的默认值和覆盖方式见 [CONFIG.md](CONFIG.md)。具体命令和出错后的恢复步骤在 [workflow.md](skills/qq-history-export/reference/workflow.md)，数据库结构和加密方式在 [reverse-engineering.md](skills/qq-history-export/reference/reverse-engineering.md)。
 
+## 同类项目
+
+<!-- generated:comparison -->
+| 项目 | 手头有什么 | 能导出什么 |
+|---|---|---|
+| **[qq-history-export](skills/qq-history-export/SKILL.md)** | 已 root 的安卓设备，正在运行 QQ NT 之前的经典版 QQ 8.x | 私有仓库中的 JSONL，每行一条私聊或群聊文字消息 |
+| [QQ-History-Backup](https://github.com/Yiyiyimu/QQ-History-Backup#readme) | 从安卓手机复制或从手机备份中解出的 QQ 数据目录 | HTML 聊天记录，可显示 QQ 表情和本地已有的聊天图片，也可将图片嵌入文件 |
+| [qq-chat-exporter](https://github.com/shuakami/qq-chat-exporter#readme) | 在电脑上扫码登录 QQ，在本地网页选择会话 | HTML、JSON、TXT 或 Excel，也可下载图片、视频和表情 |
+| [qq-bak-chat-history-export](https://github.com/zywstudy123/qq-bak-chat-history-export#readme) | 已解密的 NTQQ 数据库，也可以先在 QQ 中导入 .bak 备份再处理数据库 | 选定会话的 TXT、JSON 和 CSV，可按日期或关键词筛选 |
+
+资料核对日期为 2026-12-06，项目链接指向各自的说明。
+
+- 在全新的配置中，Claude Code 2.1.337 成功安装并启用了插件。可在仓库根目录运行 `claude plugin install qq-history-export --marketplace ./` 复现。 (2026-12-06, [证据](.claude-plugin/marketplace.json))
+<!-- /generated:comparison -->
+
 ## 安装
+
+第一条命令在 Claude Code 2.1.275 或更高版本中使用，第二条在终端运行。任选其一。
 
 <!-- generated:install -->
 ```text
-/plugin install github:DaizeDong/qq-history-export
+/plugin install qq-history-export --marketplace DaizeDong/qq-history-export
+```
+
+```bash
+npx skills add DaizeDong/qq-history-export
 ```
 <!-- /generated:install -->
 
-想用源码的话，先确认 `git config fleet.guards` 指向本机的 fleet-guards 检出，再执行：
+导出脚本需要完整仓库里的 `layout.json` 和 `config.schema.json`。如果安装工具只复制了技能目录，请克隆完整仓库，从仓库里运行脚本。以下命令假定 `git config fleet.guards` 指向本机的 [fleet-guards](https://github.com/DaizeDong/fleet-guards) 仓库。
 
 ```bash
 git clone https://github.com/DaizeDong/qq-history-export.git
